@@ -53,12 +53,11 @@ class arrera_gazelle :
         self.__btn_icon = aButton(self.__main_frame, image=icon_assistant, text="", corner_radius=8, width=125, height=125)
         btn_welcome = [aButton(self.__main_frame, text="Paramètres\ngénéraux", command=self.__viewMainSetting),
                       aButton(self.__main_frame, text="Paramètres\nutilisateur", command=self.__viewUserAcceuil),
-                      aButton(self.__main_frame, text="Météo", command=self.__viewMeteoAcceuil),
+                      aButton(self.__main_frame, text="Vos\nadresses", command=self.__viewGPSAcceuil),
                       aButton(self.__main_frame, text="Intelligence\nartificielle", command=self.__viewIAAcceuil),
                       aButton(self.__main_frame, text="Paramètres\nde\nrecherche", command=self.__viewRecherche),
                       aButton(self.__main_frame, text="Logiciels\nexternes", command=self.__viewSoftAcceuil),
                       aButton(self.__main_frame, text="Raccourcis\nInternet", command=self.__viewInternetAcceuil),
-                      aButton(self.__main_frame, text="Adresses\nGPS", command=self.__viewGPSAcceuil),
                       aButton(self.__main_frame, text="Intégration\nGitHub", command=self.__viewGithub),
                       aButton(self.__main_frame, text="Paramètres\ndu\nMicro", command=self.__viewMicroAcceuil)]
 
@@ -79,7 +78,7 @@ class arrera_gazelle :
 
         index = 1
 
-        for i in range(8):
+        for i in range(7):
             row = index // 4
             col = index % 4
             btn_welcome[i].grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
@@ -88,13 +87,13 @@ class arrera_gazelle :
         if github_use == "1":
             row = index // 4
             col = index % 4
-            btn_welcome[8].grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
+            btn_welcome[7].grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
             index += 1
 
         if micro_use == "1":
             row = index // 4
             col = index % 4
-            btn_welcome[9].grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
+            btn_welcome[8].grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
             index += 1
 
         # ✅ Bouton Back (toujours à la bonne place)
@@ -368,14 +367,25 @@ class arrera_gazelle :
                       aButton(self.__gpsTravail,text="Retour",
                               command=lambda:self.__viewGPSAcceuil())]
 
-        self.__btnSupprGPS = [aButton(self.__gpsDomicile,text="Supprimer l'adresse",
-                                command=self.__supprAdresseDomicile),
-                        aButton(self.__gpsTravail,text="Supprimer l'adresse",
-                                command=self.__supprAdresseWork)]
+        # entry Domicile (Adresse, Code Postal, Ville)
+        self.__eGPSDomicileRue = aEntryLengend(self.__gpsDomicile, text="Adresse", bg=self.__gpsDomicile.cget("fg_color"), width=220)
+        self.__eGPSDomicileCP = aEntryLengend(self.__gpsDomicile, text="Code Postal", bg=self.__gpsDomicile.cget("fg_color"), width=220)
+        self.__eGPSDomicileVille = aEntryLengend(self.__gpsDomicile, text="Ville", bg=self.__gpsDomicile.cget("fg_color"), width=220)
 
-        # entry
-        self.__entryGPS = [aEntry(self.__gpsDomicile, width=300),
-                           aEntry(self.__gpsTravail, width=300)]
+        # entry Travail (Adresse, Code Postal, Ville)
+        self.__eGPSTravailRue = aEntryLengend(self.__gpsTravail, text="Adresse", bg=self.__gpsTravail.cget("fg_color"), width=220)
+        self.__eGPSTravailCP = aEntryLengend(self.__gpsTravail, text="Code Postal", bg=self.__gpsTravail.cget("fg_color"), width=220)
+        self.__eGPSTravailVille = aEntryLengend(self.__gpsTravail, text="Ville", bg=self.__gpsTravail.cget("fg_color"), width=220)
+
+        # Placement des champs Domicile
+        self.__eGPSDomicileRue.placeCenterOnWidth(60)
+        self.__eGPSDomicileCP.placeCenterOnWidth(120)
+        self.__eGPSDomicileVille.placeCenterOnWidth(180)
+
+        # Placement des champs Travail
+        self.__eGPSTravailRue.placeCenterOnWidth(60)
+        self.__eGPSTravailCP.placeCenterOnWidth(120)
+        self.__eGPSTravailVille.placeCenterOnWidth(180)
 
         for i in range(0,len(labelTitleGPS)):
             labelTitleGPS[i].placeTopCenter()
@@ -841,7 +851,10 @@ class arrera_gazelle :
         self.__windows.update()
 
     def __viewMeteoDomicile(self):
-        self.__entryMeteoDomicile.delete(0,END)
+        self.__entryMeteoDomicile.delete(0, END)
+        town = self.__gestUser.get_town_home()
+        if town:
+            self.__entryMeteoDomicile.insert(0, town)
         self.__meteoDomicile.pack()
         self.__meteoTravail.pack_forget()
         self.__meteoVille.pack_forget()
@@ -851,6 +864,9 @@ class arrera_gazelle :
 
     def __viewMeteoTravail(self):
         self.__entryMeteoTravail.delete(0, END)
+        town = self.__gestUser.get_town_work()
+        if town:
+            self.__entryMeteoTravail.insert(0, town)
         self.__meteoDomicile.pack_forget()
         self.__meteoTravail.pack()
         self.__meteoVille.pack_forget()
@@ -869,7 +885,7 @@ class arrera_gazelle :
 
     def __viewMeteoSuppr(self):
         listVille = self.__gestUser.getTowns()
-        if len(listVille) == 0:
+        if not listVille or len(listVille) == 0:
             messagebox.showerror("Erreur", "Aucune ville n'a été enregistrée")
             return
         self.__meteoDomicile.pack_forget()
@@ -878,29 +894,39 @@ class arrera_gazelle :
         self.__meteoAcceuil.pack_forget()
         self.__meteoSuppr.pack()
         del self.__menuMeteoSuppr
-        self.__menuMeteoSuppr = aOptionMenu(self.__meteoSuppr,value = listVille)
+        self.__menuMeteoSuppr = aOptionMenu(self.__meteoSuppr, value=listVille)
         self.__menuMeteoSuppr.placeCenter()
 
     def __saveMeteoDomicile(self):
-        domicile = self.__entryMeteoDomicile.get()
+        domicile = self.__entryMeteoDomicile.get().strip()
         if domicile == "":
-            messagebox.showerror("Paramètres","Le lieu domicile ne peut pas être vide")
+            messagebox.showerror("Paramètres", "Le lieu domicile ne peut pas être vide")
             return
-        else :
-            if self.__gestUser.setLieuDomicile(domicile):
-                messagebox.showinfo("Paramètres","Le lieu domicile a bien été enregistré")
-            self.__entryMeteoDomicile.delete(0,END)
+        else:
+            cp = self.__gestUser.get_postal_home() or "00000"
+            current_town = self.__gestUser.get_town_home()
+            rue = self.__gestUser.get_adresse_home().removesuffix(current_town).strip() if current_town else "Non renseignée"
+            if not rue:
+                rue = "Non renseignée"
+            if self.__gestUser.set_home_adresse(rue, cp, domicile):
+                messagebox.showinfo("Paramètres", "Le lieu domicile a bien été enregistré")
+            self.__entryMeteoDomicile.delete(0, END)
             self.__viewMeteoAcceuil()
 
     def __saveMeteoTravail(self):
-        travail = self.__entryMeteoTravail.get()
+        travail = self.__entryMeteoTravail.get().strip()
         if travail == "":
-            messagebox.showerror("Paramètres","Le lieu travail ne peut pas être vide")
+            messagebox.showerror("Paramètres", "Le lieu travail ne peut pas être vide")
             return
-        else :
-            if self.__gestUser.setLieuTravail(travail):
-                messagebox.showinfo("Paramètres","Le lieu travail a bien été enregistré")
-            self.__entryMeteoTravail.delete(0,END)
+        else:
+            cp = self.__gestUser.get_postal_work() or "00000"
+            current_town = self.__gestUser.get_town_work()
+            rue = self.__gestUser.get_adresse_work().removesuffix(current_town).strip() if current_town else "Non renseignée"
+            if not rue:
+                rue = "Non renseignée"
+            if self.__gestUser.set_work_adresse(rue, cp, travail):
+                messagebox.showinfo("Paramètres", "Le lieu travail a bien été enregistré")
+            self.__entryMeteoTravail.delete(0, END)
             self.__viewMeteoAcceuil()
 
     def __saveMeteoVille(self):
@@ -937,66 +963,75 @@ class arrera_gazelle :
 
     def __viewGPSDomicile(self):
         self.__gpsDomicile.pack()
-
-        self.__entryGPS[0].place_forget()
-        self.__btnSupprGPS[0].place_forget()
-        if self.__gestUser.getAdresseDomicile() == "":
-            self.__entryGPS[0].delete(0,END)
-            self.__entryGPS[0].placeCenter()
-        else :
-            self.__btnSupprGPS[0].placeCenter()
-
-
         self.__gpsTravail.pack_forget()
         self.__gpsAcceuil.pack_forget()
+
+        self.__eGPSDomicileRue.getEntry().delete(0, END)
+        self.__eGPSDomicileCP.getEntry().delete(0, END)
+        self.__eGPSDomicileVille.getEntry().delete(0, END)
+
+        current_town = self.__gestUser.get_town_home()
+        current_cp = self.__gestUser.get_postal_home()
+        current_addr = self.__gestUser.get_adresse_home()
+        current_street = current_addr.removesuffix(current_town).strip() if current_town else current_addr
+
+        if current_street and current_street != "Non renseignée":
+            self.__eGPSDomicileRue.getEntry().insert(0, current_street)
+        if current_cp and current_cp != "00000":
+            self.__eGPSDomicileCP.getEntry().insert(0, current_cp)
+        if current_town:
+            self.__eGPSDomicileVille.getEntry().insert(0, current_town)
+
         self.__windows.update()
 
     def __viewGPSTravail(self):
         self.__gpsDomicile.pack_forget()
         self.__gpsTravail.pack()
-
-        self.__entryGPS[1].place_forget()
-        self.__btnSupprGPS[1].place_forget()
-        if self.__gestUser.getAdresseTravail() == "":
-            self.__entryGPS[1].delete(0,END)
-            self.__entryGPS[1].placeCenter()
-        else :
-            self.__btnSupprGPS[1].placeCenter()
-
         self.__gpsAcceuil.pack_forget()
+
+        self.__eGPSTravailRue.getEntry().delete(0, END)
+        self.__eGPSTravailCP.getEntry().delete(0, END)
+        self.__eGPSTravailVille.getEntry().delete(0, END)
+
+        current_town = self.__gestUser.get_town_work()
+        current_cp = self.__gestUser.get_postal_work()
+        current_addr = self.__gestUser.get_adresse_work()
+        current_street = current_addr.removesuffix(current_town).strip() if current_town else current_addr
+
+        if current_street and current_street != "Non renseignée":
+            self.__eGPSTravailRue.getEntry().insert(0, current_street)
+        if current_cp and current_cp != "00000":
+            self.__eGPSTravailCP.getEntry().insert(0, current_cp)
+        if current_town:
+            self.__eGPSTravailVille.getEntry().insert(0, current_town)
+
         self.__windows.update()
 
     def __saveGPSDomicile(self):
-        domicile = self.__entryGPS[0].get()
-        if domicile == "":
-            messagebox.showerror("Paramètres","L'adresse de domicile ne peut pas être vide")
+        rue = self.__eGPSDomicileRue.getEntry().get().strip()
+        cp = self.__eGPSDomicileCP.getEntry().get().strip()
+        ville = self.__eGPSDomicileVille.getEntry().get().strip()
+        if rue == "" or cp == "" or ville == "":
+            messagebox.showerror("Paramètres", "Tous les champs (adresse, code postal, ville) doivent être remplis")
             return
-        else :
-            if self.__gestUser.setAdresseDomicile(domicile):
-                messagebox.showinfo("Paramètres","L'adresse de domicile a bien été enregistrée")
-            self.__entryGPS[0].delete(0,END)
+        if self.__gestUser.set_home_adresse(rue, cp, ville):
+            messagebox.showinfo("Paramètres", "L'adresse de domicile a bien été enregistrée")
             self.__viewGPSAcceuil()
+        else:
+            messagebox.showerror("Paramètres", "Erreur lors de l'enregistrement de l'adresse de domicile")
 
     def __saveGPSTravail(self):
-        travail = self.__entryGPS[1].get()
-        if travail == "":
-            messagebox.showerror("Paramètres","L'adresse de travail ne peut pas être vide")
+        rue = self.__eGPSTravailRue.getEntry().get().strip()
+        cp = self.__eGPSTravailCP.getEntry().get().strip()
+        ville = self.__eGPSTravailVille.getEntry().get().strip()
+        if rue == "" or cp == "" or ville == "":
+            messagebox.showerror("Paramètres", "Tous les champs (adresse, code postal, ville) doivent être remplis")
             return
-        else :
-            if self.__gestUser.setAdresseTravail(travail):
-                messagebox.showinfo("Paramètres","L'adresse de travail a bien été enregistrée")
-            self.__entryGPS[1].delete(0,END)
+        if self.__gestUser.set_work_adresse(rue, cp, ville):
+            messagebox.showinfo("Paramètres", "L'adresse de travail a bien été enregistrée")
             self.__viewGPSAcceuil()
-
-    def __supprAdresseWork(self):
-        if self.__gestUser.delAdresseTravail():
-            messagebox.showinfo("Paramètres","L'adresse de travail a bien été supprimée")
-        self.__viewGPSAcceuil()
-
-    def __supprAdresseDomicile(self):
-        if self.__gestUser.delAdresseDomicile():
-            messagebox.showinfo("Paramètres","L'adresse de domicile a bien été supprimée")
-        self.__viewGPSAcceuil()
+        else:
+            messagebox.showerror("Paramètres", "Erreur lors de l'enregistrement de l'adresse de travail")
 
 
     # Methode recherche

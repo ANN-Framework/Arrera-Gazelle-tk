@@ -130,7 +130,7 @@ Le Core v4 étant 100% headless (aucun appel `tkinter` dans `ann-core`), l'inter
     ```
 
 #### C. Adresses géographiques & météo (Nouvelle API v4)
-- [ ] Remplacer les anciens appels dépréciés/supprimés (`getAdresseDomicile`, `setAdresseDomicile`, `getLieuDomicile`, `setLieuDomicile`, `getLieuTravail`, `setLieuTravail`) par les méthodes normalisées d'ANN v4 :
+- [x] Remplacer les anciens appels dépréciés/supprimés (`getAdresseDomicile`, `setAdresseDomicile`, `getLieuDomicile`, `setLieuDomicile`, `getLieuTravail`, `setLieuTravail`) par les méthodes normalisées d'ANN v4 :
   - Domicile : `self.__gestUser.set_home_adresse(adresse, code_postal, ville)`
   - Travail : `self.__gestUser.set_work_adresse(adresse, code_postal, ville)`
   - Getters associés : `get_full_adress_home()`, `get_town_home()`, `get_postal_home()`, `get_full_adress_work()`, `get_town_work()`, `get_postal_work()`.

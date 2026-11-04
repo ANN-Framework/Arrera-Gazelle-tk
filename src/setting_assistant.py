@@ -1,14 +1,10 @@
-from gestionnaire.gestion import gestionnaire,confNeuron
-from gestionnaire.gestUserSetting import gestionnaire
-from librairy.arrera_tk import *
+from gestionnaire.gestion import gestionnaire
+from config.confNeuron import confNeuron
+from arrera_tk import *
 
 def create_conf():
     conf = confNeuron(name="Opale",
                       lang="fr",
-                      icon="asset/icon.png",
-                      asset="asset/",
-                      assistant_color="white",
-                      assistant_texte_color="black",
                       bute="developper un algo de ChatBot qui sera inclut dans SIX et Ryley",
                       createur="Pauchet Baptiste",
                       listFonction=["ouvrir une application", "aider sur les recherches de internet", "donner la meteo",
@@ -32,7 +28,7 @@ def create_conf():
 
 def launch_setting():
     from arrera_gazelle.arrera_gazelle import arrera_gazelle
-    windows = aTk(theme_file="asset/theme/theme_bleu_blanc.json")
+    windows = aTk(theme="bleu-blanc")
     gui = arrera_gazelle(windows, create_conf(), "json_conf/conf-setting.json")
     windows.maxsize(500,400)
     windows.minsize(500,400)
