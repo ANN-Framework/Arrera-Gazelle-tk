@@ -137,12 +137,12 @@ Le Core v4 étant 100% headless (aucun appel `tkinter` dans `ann-core`), l'inter
   - Mettre à jour l'interface pour permettre la saisie des 3 champs (rue/adresse, code postal, ville) pour le domicile et le travail.
 
 #### D. Gestion des modèles IA (Catalogue 9 modèles & Recommandation matérielle)
-- [ ] **Catalogue étendu** :
+- [x] **Catalogue étendu** :
   - Le catalogue v4 intègre désormais 9 modèles officiels (3 Gemma, 3 Mistral, 3 Qwen 2.5).
   - Vérifier que la liste déroulante et les fiches descriptives affichent correctement les 9 modèles via `get_list_model_ia_available()` et `get_data_model_ia_available(model)`.
-- [ ] **Recommandation matérielle automatique** :
+- [x] **Recommandation matérielle automatique** :
   - Utiliser `self.__gestUser.get_recommended_ia_model()` pour suggérer ou pré-sélectionner le modèle adapté à la configuration matérielle (RAM, VRAM, CPU).
-- [ ] **Activation / Désactivation du mode IA** :
+- [x] **Activation / Désactivation du mode IA** :
   - En v4, l'activation est déterminée par la présence d'un modèle actif (`set_ia_model(model)` charge l'IA et active le mode ; `set_ia_model("")` décharge l'IA).
   - Remplacer l'usage de l'ancien `set_use_ia()` / `get_use_ia()` (déprécié/inopérant en v4) par la gestion du modèle actif via `get_ia_model()`.
 - [ ] **Modèles personnalisés GGUF (optionnel)** :

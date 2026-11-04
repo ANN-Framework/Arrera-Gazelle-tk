@@ -2,6 +2,7 @@ import webbrowser
 from tkinter import messagebox, filedialog, END
 from typing import Union
 import threading as th
+import customtkinter as ctk
 from arrera_tk import *
 from librairy.travailJSON import jsonWork
 from gestionnaire.gestion import gestionnaire
@@ -96,7 +97,6 @@ class arrera_gazelle :
             btn_welcome[8].grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
             index += 1
 
-        # ✅ Bouton Back (toujours à la bonne place)
         row = index // 4
         col = index % 4
 
@@ -284,35 +284,40 @@ class arrera_gazelle :
         self.__entryMeteoVille.placeCenter()
 
     def __ia_display(self):
-        self.__iaFrame = aFrame(self.__windows,width=500,height=330)
+        self.__iaFrame = aFrame(self.__windows, width=500, height=330)
 
-        self.__iaAcceuil = aFrame(self.__iaFrame,width=500,height=330)
-        self.__iaDownload = aFrame(self.__iaFrame,width=500,height=330)
-        self.__iaChoose = aFrame(self.__iaFrame,width=500,height=330)
+        self.__iaAcceuil = aFrame(self.__iaFrame, width=500, height=330)
+        self.__iaDownload = aFrame(self.__iaFrame, width=500, height=330)
+        self.__iaChoose = aFrame(self.__iaFrame, width=500, height=330)
 
-        # Widget
-        labelTitleIA = [aLabel(self.__iaAcceuil,text="Gestion des modèles \nd'intelligence artificielle",police_size=25),
-                        aLabel(self.__iaDownload,text="Choix du modèle \nd'intelligence artificielle",police_size=25),
-                        aLabel(self.__iaChoose,text="Téléchargement \nd'un modèle d'intelligence artificielle",police_size=25)]
+        # Widget - Titres (corrigés)
+        labelTitleIA = [
+            aLabel(self.__iaAcceuil, text="Gestion des modèles \nd'intelligence artificielle", police_size=25),
+            aLabel(self.__iaChoose, text="Choix du modèle \nd'intelligence artificielle", police_size=25),
+            aLabel(self.__iaDownload, text="Téléchargement \nd'un modèle d'intelligence artificielle", police_size=25)
+        ]
 
-        btnChoixModel = aButton(self.__iaAcceuil,text="Choix d'un modèle",command=self.__viewIAChoose)
-        btnDownloadModel = aButton(self.__iaAcceuil,text="Téléchargement d'un modèle",command=self.__viewDownloadIA)
+        btnChoixModel = aButton(self.__iaAcceuil, text="Choix d'un modèle", command=self.__viewIAChoose)
+        btnDownloadModel = aButton(self.__iaAcceuil, text="Téléchargement d'un modèle", command=self.__viewDownloadIA)
 
         self.__btnEnableIA = aSwicht(self.__iaAcceuil, text="Activer le mode IA",
                                      default_value=False,
                                      command=self.__set_enable_ia_mode)
 
-        # General
-        backBtnIA = [aButton(self.__iaDownload,text="Terminer",command=lambda:self.__viewIAAcceuil()),
-                     aButton(self.__iaChoose,text="Retour",command=lambda:self.__viewIAAcceuil())]
+        # Boutons Retour
+        backBtnIA = [
+            aButton(self.__iaDownload, text="Terminer", command=lambda: self.__viewIAAcceuil()),
+            aButton(self.__iaChoose, text="Retour", command=lambda: self.__viewIAAcceuil())
+        ]
 
         # Choose model
-        self.__menuChooseIAModel = aOptionMenu(self.__iaChoose,value=["",""])
-        validerChooseModel = aButton(self.__iaChoose,text="Valider",command=self.__setModelToUse)
+        self.__menuChooseIAModel = aOptionMenu(self.__iaChoose, value=["", ""])
+        validerChooseModel = aButton(self.__iaChoose, text="Valider", command=self.__setModelToUse)
+        self.__btnDeleteModel = aButton(self.__iaChoose, text="Supprimer", command=self.__deleteSelectedModel)
 
         # Download
-        self.__downloadIA = aScrollableFrame(self.__iaDownload,width=450,corner_radius=0)
-        self.__duringDownloadModel = aFrame(self.__iaFrame,width=500,height=330)
+        self.__downloadIA = aScrollableFrame(self.__iaDownload, width=460, height=200, corner_radius=8)
+        self.__duringDownloadModel = aFrame(self.__iaFrame, width=500, height=330)
 
         # During Download Model
         labelViewDownload = aLabel(self.__duringDownloadModel,
@@ -320,22 +325,21 @@ class arrera_gazelle :
                                    police_size=25)
 
         # Placement
-        for i in (range(0,len(labelTitleIA))):
+        for i in range(len(labelTitleIA)):
             labelTitleIA[i].placeTopCenter()
 
-        for i in (range(0,len(backBtnIA))):
-            backBtnIA[i].placeBottomLeft()
+        backBtnIA[0].placeBottomLeft()
+        backBtnIA[1].placeBottomLeft()
 
         btnChoixModel.placeLeftCenter()
         btnDownloadModel.placeRightCenter()
 
         self.__menuChooseIAModel.placeCenter()
         validerChooseModel.placeBottomRight()
+        self.__btnDeleteModel.placeBottomCenter()
 
         labelViewDownload.placeCenter()
-
         self.__downloadIA.placeCenter()
-
         self.__btnEnableIA.placeBottomCenter()
 
         self.__initBtnEnableIAMode()
@@ -1367,6 +1371,7 @@ class arrera_gazelle :
         self.__duringDownloadModel.pack_forget()
         self.__iaFrame.pack()
         self.__backFrame.pack()
+        self.__initBtnEnableIAMode()
         self.__windows.update()
 
     def __viewIAChoose(self):
@@ -1375,12 +1380,22 @@ class arrera_gazelle :
         self.__iaDownload.pack_forget()
 
         listModel = self.__gestUser.get_model_downloaded()
-        if len(listModel) == 0:
-            messagebox.showerror("Erreur", "Aucun modèle n'a été téléchargé")
+        if not listModel or len(listModel) == 0:
+            messagebox.showerror("Erreur", "Aucun modèle n'a été téléchargé.\nVeuillez d'abord en télécharger un.")
             self.__viewIAAcceuil()
+            return
 
         del self.__menuChooseIAModel
-        self.__menuChooseIAModel = aOptionMenu(self.__iaChoose,value = listModel)
+        self.__menuChooseIAModel = aOptionMenu(self.__iaChoose, value=listModel)
+
+        # Pré-sélection du modèle actif ou recommandé
+        current = self.__gestUser.get_ia_model()
+        recommended = self.__gestUser.get_recommended_ia_model()
+        if current and current in listModel:
+            self.__menuChooseIAModel.set(current)
+        elif recommended in listModel:
+            self.__menuChooseIAModel.set(recommended)
+
         self.__menuChooseIAModel.placeCenter()
 
         self.__iaChoose.pack()
@@ -1391,16 +1406,55 @@ class arrera_gazelle :
 
     def __setModelToUse(self):
         model = self.__menuChooseIAModel.getValue()
+        if not model:
+            return
         if self.__gestUser.set_ia_model(model):
-            messagebox.showinfo("Paramètres","Le modèle a bien été enregistré")
+            messagebox.showinfo("Paramètres", f"Le modèle '{model}' a bien été sélectionné et activé")
+        else:
+            messagebox.showerror("Erreur", "Impossible de charger le modèle sélectionné")
         self.__initBtnEnableIAMode()
         self.__viewIAAcceuil()
 
+    def __deleteSelectedModel(self):
+        model = self.__menuChooseIAModel.getValue()
+        if not model:
+            return
+        if messagebox.askyesno("Supprimer",
+                               f"Voulez-vous vraiment supprimer le modèle '{model}' de votre ordinateur ?"):
+            # Si le modèle supprimé était actif, on le désactive
+            if self.__gestUser.get_ia_model() == model:
+                self.__gestUser.set_ia_model("")
+            if self.__gestUser.del_ia_model(model):
+                messagebox.showinfo("Paramètres", f"Le modèle '{model}' a bien été supprimé")
+            else:
+                messagebox.showerror("Erreur", "Impossible de supprimer le modèle")
+            self.__viewIAAcceuil()
+
     def __getStateIAMode(self):
-        if self.__gestUser.get_use_ia() == 1 :
-            return True
-        else :
-            return False
+        model = self.__gestUser.get_ia_model()
+        return bool(model and model.strip() != "")
+
+    def __set_enable_ia_mode(self):
+        v = bool(self.__btnEnableIA.getValue())
+        if v:
+            current_model = self.__gestUser.get_ia_model()
+            if not current_model or current_model.strip() == "":
+                downloaded = self.__gestUser.get_model_downloaded()
+                if not downloaded or len(downloaded) == 0:
+                    messagebox.showwarning("Intelligence Artificielle",
+                                           "Aucun modèle n'a été téléchargé.\nVeuillez télécharger un modèle avant d'activer le mode IA.")
+                    self.__btnEnableIA.setOff()
+                    return
+                recommended = self.__gestUser.get_recommended_ia_model()
+                chosen = recommended if recommended in downloaded else downloaded[0]
+                if self.__gestUser.set_ia_model(chosen):
+                    messagebox.showinfo("Intelligence Artificielle", f"Mode IA activé avec le modèle : {chosen}")
+                else:
+                    messagebox.showerror("Erreur", "Impossible d'activer le mode IA.")
+                    self.__btnEnableIA.setOff()
+        else:
+            self.__gestUser.set_ia_model("")
+            messagebox.showinfo("Intelligence Artificielle", "Mode IA désactivé (modèle déchargé)")
 
     def __viewDownloadIA(self):
         self.__clearAll()
@@ -1413,7 +1467,7 @@ class arrera_gazelle :
             widget.destroy()
 
         listModel = self.__gestUser.get_list_model_ia_available()
-        modelDownloader = self.__gestUser.get_model_downloaded()
+        modelDownloader = self.__gestUser.get_model_downloaded() or []
 
         for i in listModel:
             if i not in modelDownloader:
@@ -1424,23 +1478,34 @@ class arrera_gazelle :
         self.__duringDownloadModel.pack_forget()
         self.__windows.update()
 
-    def __availableDownloadModel(self,model:str):
+    def __availableDownloadModel(self, model: str):
         modelData = self.__gestUser.get_data_model_ia_available(model)
-        l = aFrame(self.__downloadIA,fg_color="#DFE2EB")
-        l.pack(fill="x", padx=5, pady=2)
+        recommended = self.__gestUser.get_recommended_ia_model()
 
-        title = aLabel(l,text=f"{modelData[0]}\n({model})",police_size=25,justify="left")
-        title.grid(row=0, column=0, sticky="w")
+        # Récupère automatiquement les couleurs de carte et bordure du thème Arrera TK actif
+        card_color = ctk.ThemeManager.theme["CTkFrame"].get("top_fg_color", None)
+        border_color = ctk.ThemeManager.theme["CTkFrame"].get("border_color", None)
+        l = aFrame(self.__downloadIA, fg_color=card_color, corner_radius=12, border_width=1, border_color=border_color)
+        l.pack(fill="x", padx=6, pady=5)
 
-        d = aLabel(l,text=modelData[2],wraplength=300,justify="left")
-        d.grid(row=1, column=0, sticky="w")
+        l.columnconfigure(0, weight=1)
+        l.columnconfigure(1, weight=0)
 
-        btn = aButton(l,text="Télécharger",command=lambda:self.__downloadModel(model))
-        btn.placeRightCenter()
+        is_rec = (model == recommended)
+        rec_tag = "[Recommandé]" if is_rec else ""
+        # Les labels prennent automatiquement la couleur de texte du thème actif
+        title = aLabel(l, text=f"{modelData[0]}{rec_tag}\n({model})", police_size=15, justify="left")
+        title.grid(row=0, column=0, sticky="w", padx=10, pady=(6, 2))
 
-    def __downloadModel(self,model:str):
+        d = aLabel(l, text=modelData[2], wraplength=260, justify="left", font=("Roboto", 11))
+        d.grid(row=1, column=0, sticky="w", padx=10, pady=(0, 6))
 
-        self.__theardDownloadModel = th.Thread(target=self.__gestUser.download_ia_model,args=(model,))
+        # Bouton Télécharger aux couleurs du thème actif
+        btn = aButton(l, text="Télécharger", width=95, height=32, command=lambda m=model: self.__downloadModel(m))
+        btn.grid(row=0, column=1, rowspan=2, padx=10, pady=6, sticky="e")
+
+    def __downloadModel(self, model: str):
+        self.__theardDownloadModel = th.Thread(target=self.__gestUser.download_ia_model, args=(model,))
 
         self.__duringDownloadModel.pack()
         self.__iaAcceuil.pack_forget()
@@ -1451,22 +1516,15 @@ class arrera_gazelle :
         self.__windows.update()
 
         self.__theardDownloadModel.start()
-
-        self.__windows.after(100,self.__updateDownloadModel)
-
+        self.__windows.after(100, self.__updateDownloadModel)
 
     def __updateDownloadModel(self):
         if self.__theardDownloadModel.is_alive():
-            self.__windows.after(100,self.__updateDownloadModel)
+            self.__windows.after(100, self.__updateDownloadModel)
             self.__windows.update()
-        else :
-            messagebox.showinfo("Paramètres","Le modèle a bien été téléchargé")
+        else:
+            messagebox.showinfo("Paramètres", "Le modèle a bien été téléchargé")
             self.__viewIAAcceuil()
-
-
-    def __set_enable_ia_mode(self):
-        v = bool(self.__btnEnableIA.getValue())
-        self.__gestUser.set_use_ia(v)
 
     # Partie github
 
