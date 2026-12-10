@@ -324,6 +324,34 @@ class arrera_gazelle :
                                    text="Téléchargement d'un modèle\nen cours...",
                                    police_size=25)
 
+        # Custom Download Model (GGUF)
+        self.__iaCustomDownload = aFrame(self.__iaFrame, width=500, height=330)
+        labelTitleCustomIA = aLabel(
+            self.__iaCustomDownload,
+            text="Télécharger un modèle\npersonnalisé (GGUF)",
+            police_size=22
+        )
+
+        self.__eCustomModelName = aEntryLengend(
+            self.__iaCustomDownload, text="Nom du modèle", width=300
+        )
+        self.__eCustomModelUrl = aEntryLengend(
+            self.__iaCustomDownload, text="URL directe (.gguf)", width=300
+        )
+        self.__eCustomModelDesc = aEntryLengend(
+            self.__iaCustomDownload, text="Description (optionnel)", width=300
+        )
+
+        btnValiderCustom = aButton(
+            self.__iaCustomDownload, text="Télécharger", command=self.__downloadCustomModel
+        )
+        btnBackCustom = aButton(
+            self.__iaCustomDownload, text="Retour", command=self.__viewDownloadIA
+        )
+        btnOpenCustomIA = aButton(
+            self.__iaDownload, text="Modèle personnalisé", command=self.__viewCustomDownloadIA
+        )
+
         # Placement
         for i in range(len(labelTitleIA)):
             labelTitleIA[i].placeTopCenter()
@@ -341,6 +369,14 @@ class arrera_gazelle :
         labelViewDownload.placeCenter()
         self.__downloadIA.placeCenter()
         self.__btnEnableIA.placeBottomCenter()
+
+        labelTitleCustomIA.placeTopCenter()
+        self.__eCustomModelName.placeCenterOnWidth(85)
+        self.__eCustomModelUrl.placeCenterOnWidth(145)
+        self.__eCustomModelDesc.placeCenterOnWidth(205)
+        btnValiderCustom.placeBottomRight()
+        btnBackCustom.placeBottomLeft()
+        btnOpenCustomIA.placeBottomRight()
 
         self.__initBtnEnableIAMode()
 
@@ -1368,6 +1404,7 @@ class arrera_gazelle :
         self.__iaAcceuil.pack()
         self.__iaDownload.pack_forget()
         self.__iaChoose.pack_forget()
+        self.__iaCustomDownload.pack_forget()
         self.__duringDownloadModel.pack_forget()
         self.__iaFrame.pack()
         self.__backFrame.pack()
@@ -1378,6 +1415,7 @@ class arrera_gazelle :
         self.__clearAll()
         self.__iaAcceuil.pack_forget()
         self.__iaDownload.pack_forget()
+        self.__iaCustomDownload.pack_forget()
 
         listModel = self.__gestUser.get_model_downloaded()
         if not listModel or len(listModel) == 0:
@@ -1460,6 +1498,7 @@ class arrera_gazelle :
         self.__clearAll()
         self.__iaAcceuil.pack_forget()
         self.__iaChoose.pack_forget()
+        self.__iaCustomDownload.pack_forget()
 
         self.__iaDownload.pack()
 
@@ -1511,6 +1550,7 @@ class arrera_gazelle :
         self.__iaAcceuil.pack_forget()
         self.__iaDownload.pack_forget()
         self.__iaChoose.pack_forget()
+        self.__iaCustomDownload.pack_forget()
         self.__iaFrame.pack()
         self.__backFrame.pack()
         self.__windows.update()
@@ -1525,6 +1565,126 @@ class arrera_gazelle :
         else:
             messagebox.showinfo("Paramètres", "Le modèle a bien été téléchargé")
             self.__viewIAAcceuil()
+
+    def __viewCustomDownloadIA(self):
+        self.__clearAll()
+        self.__iaAcceuil.pack_forget()
+        self.__iaChoose.pack_forget()
+        self.__iaDownload.pack_forget()
+        self.__duringDownloadModel.pack_forget()
+
+        self.__eCustomModelName.getEntry().delete(0, END)
+        self.__eCustomModelUrl.getEntry().delete(0, END)
+        self.__eCustomModelDesc.getEntry().delete(0, END)
+
+        self.__iaCustomDownload.pack()
+        self.__iaFrame.pack()
+        self.__backFrame.pack()
+        self.__windows.update()
+
+    def __downloadCustomModel(self):
+        name = self.__eCustomModelName.getEntry().get().strip()
+        url = self.__eCustomModelUrl.getEntry().get().strip()
+        desc = self.__eCustomModelDesc.getEntry().get().strip()
+
+        if not name or not url:
+            messagebox.showerror("Erreur", "Veuillez renseigner le nom et l'URL du modèle.")
+            return
+
+        self.__customDownloadSuccess = False
+        self.__theardDownloadCustomModel = th.Thread(
+            target=self.__runCustomDownload, args=(name, url, desc)
+        )
+
+        self.__duringDownloadModel.pack()
+        self.__iaAcceuil.pack_forget()
+        self.__iaDownload.pack_forget()
+        self.__iaChoose.pack_forget()
+        self.__iaCustomDownload.pack_forget()
+        self.__iaFrame.pack()
+        self.__backFrame.pack()
+        self.__windows.update()
+
+        self.__theardDownloadCustomModel.start()
+        self.__windows.after(100, self.__updateCustomDownloadModel)
+
+    def __runCustomDownload(self, name: str, url: str, desc: str):
+        self.__customDownloadSuccess = self.__gestUser.download_custom_ia_model(name, url, desc)
+
+    def __updateCustomDownloadModel(self):
+        if self.__theardDownloadCustomModel.is_alive():
+            self.__windows.after(100, self.__updateCustomDownloadModel)
+            self.__windows.update()
+        else:
+            if self.__customDownloadSuccess:
+                messagebox.showinfo("Paramètres", "Le modèle personnalisé a bien été téléchargé.")
+                self.__viewIAAcceuil()
+            else:
+                messagebox.showerror(
+                    "Erreur",
+                    "Échec du téléchargement du modèle personnalisé.\nVérifiez l'URL (.gguf) et votre connexion."
+                )
+                self.__viewCustomDownloadIA()
+
+    def __viewCustomDownloadIA(self):
+        self.__clearAll()
+        self.__iaAcceuil.pack_forget()
+        self.__iaChoose.pack_forget()
+        self.__iaDownload.pack_forget()
+        self.__duringDownloadModel.pack_forget()
+
+        self.__eCustomModelName.getEntry().delete(0, END)
+        self.__eCustomModelUrl.getEntry().delete(0, END)
+        self.__eCustomModelDesc.getEntry().delete(0, END)
+
+        self.__iaCustomDownload.pack()
+        self.__iaFrame.pack()
+        self.__backFrame.pack()
+        self.__windows.update()
+
+    def __downloadCustomModel(self):
+        name = self.__eCustomModelName.getEntry().get().strip()
+        url = self.__eCustomModelUrl.getEntry().get().strip()
+        desc = self.__eCustomModelDesc.getEntry().get().strip()
+
+        if not name or not url:
+            messagebox.showerror("Erreur", "Veuillez renseigner le nom et l'URL du modèle.")
+            return
+
+        self.__customDownloadSuccess = False
+        self.__theardDownloadCustomModel = th.Thread(
+            target=self.__runCustomDownload, args=(name, url, desc)
+        )
+
+        self.__duringDownloadModel.pack()
+        self.__iaAcceuil.pack_forget()
+        self.__iaDownload.pack_forget()
+        self.__iaChoose.pack_forget()
+        self.__iaCustomDownload.pack_forget()
+        self.__iaFrame.pack()
+        self.__backFrame.pack()
+        self.__windows.update()
+
+        self.__theardDownloadCustomModel.start()
+        self.__windows.after(100, self.__updateCustomDownloadModel)
+
+    def __runCustomDownload(self, name: str, url: str, desc: str):
+        self.__customDownloadSuccess = self.__gestUser.download_custom_ia_model(name, url, desc)
+
+    def __updateCustomDownloadModel(self):
+        if self.__theardDownloadCustomModel.is_alive():
+            self.__windows.after(100, self.__updateCustomDownloadModel)
+            self.__windows.update()
+        else:
+            if self.__customDownloadSuccess:
+                messagebox.showinfo("Paramètres", "Le modèle personnalisé a bien été téléchargé.")
+                self.__viewIAAcceuil()
+            else:
+                messagebox.showerror(
+                    "Erreur",
+                    "Échec du téléchargement du modèle personnalisé.\nVérifiez l'URL (.gguf) et votre connexion."
+                )
+                self.__viewCustomDownloadIA()
 
     # Partie github
 

@@ -145,7 +145,7 @@ Le Core v4 étant 100% headless (aucun appel `tkinter` dans `ann-core`), l'inter
 - [x] **Activation / Désactivation du mode IA** :
   - En v4, l'activation est déterminée par la présence d'un modèle actif (`set_ia_model(model)` charge l'IA et active le mode ; `set_ia_model("")` décharge l'IA).
   - Remplacer l'usage de l'ancien `set_use_ia()` / `get_use_ia()` (déprécié/inopérant en v4) par la gestion du modèle actif via `get_ia_model()`.
-- [ ] **Modèles personnalisés GGUF (optionnel)** :
+- [x] **Modèles personnalisés GGUF (optionnel)** :
   - Intégrer la possibilité de télécharger un modèle GGUF via URL directe avec `download_custom_ia_model(name, url, description)`.
 
 #### E. Synthèse vocale Piper TTS (Voix hors-ligne)
@@ -159,7 +159,7 @@ Le Core v4 étant 100% headless (aucun appel `tkinter` dans `ann-core`), l'inter
 ---
 
 ### 4. Mise à jour des scripts de test et d'exemple
-- [ ] **Mettre à jour `src/setting_assistant.py` et `main.py`** :
+- [x] **Mettre à jour `src/setting_assistant.py` et `main.py`** :
   - Adapter l'instanciation de `confNeuron` en retirant les paramètres supprimés en v4 (`assistant_color`, `assistant_texte_color`).
   - Remplacer le chargement de fichier de thème obsolète (`theme_file="asset/theme/theme_bleu_blanc.json"`) par le thème natif `aTk(theme="bleu-blanc")`.
   - Utiliser les nouvelles importations modulaires :
