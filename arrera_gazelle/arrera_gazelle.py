@@ -591,6 +591,7 @@ class arrera_gazelle :
         self.__microDuringSave = aFrame(self.__microFrame,width=500,height=330)
         self.__microViewSave = aFrame(self.__microFrame,width=500,height=330)
         self.__microViewWordSave = aFrame(self.__microFrame,width=500,height=330)
+        self.__microVoice = aFrame(self.__microFrame,width=500,height=330)
 
         # Micro Frame
         # Label
@@ -617,6 +618,8 @@ class arrera_gazelle :
                                        command=lambda:self.__viewMicroSound())
         btnAcceuilMicroTigerWord = aButton(self.__microAcceuil,text="Empreinte\nvocale",
                                            command=lambda:self.__viewMicroTigerWord())
+        btnAcceuilMicroVoice = aButton(self.__microAcceuil,text="Voix\nPiper TTS",
+                                       command=lambda:self.__viewMicroVoice())
 
         self.__btnMicroSoundChangeEtat = aButton(self.__microSound,text="",
                                                  command=lambda:self.__changeMicroSound())
@@ -650,6 +653,12 @@ class arrera_gazelle :
 
         self.__btnViewVoicePrint = aButton(self.__microVoicePrint, text="Voir le mot")
 
+        # Piper TTS Voice selection
+        labelTitleVoice = aLabel(self.__microVoice, text="Choix de la voix\n(Piper TTS)", police_size=25)
+        self.__menuVoice = aOptionMenu(self.__microVoice, value=[""])
+        btnValiderVoice = aButton(self.__microVoice, text="Valider", command=self.__saveVoice)
+        btnBackVoice = aButton(self.__microVoice, text="Retour", command=self.__viewMicroAcceuil)
+
         for i in labelTitleMicro:
             i.placeTopCenter()
 
@@ -662,6 +671,12 @@ class arrera_gazelle :
 
         btnAcceuilMicroSound.placeRightCenter()
         btnAcceuilMicroTigerWord.placeLeftCenter()
+        btnAcceuilMicroVoice.placeBottomCenter()
+
+        labelTitleVoice.placeTopCenter()
+        self.__menuVoice.placeCenter()
+        btnValiderVoice.placeBottomRight()
+        btnBackVoice.placeBottomLeft()
 
         self.__btnMicroSoundChangeEtat.placeCenter()
 
@@ -1250,17 +1265,51 @@ class arrera_gazelle :
         self.__microVoicePrint.pack_forget()
         self.__microViewSave.pack_forget()
         self.__microViewWordSave.pack_forget()
+        self.__microVoice.pack_forget()
         self.__windows.update()
 
     def __viewMicroSound(self):
         self.__microAcceuil.pack_forget()
         self.__microSound.pack()
         self.__microTigerWord.pack_forget()
+        self.__microVoice.pack_forget()
         microEnable = self.__gestUser.getSoundMicro()
         if microEnable == "1":
             self.__btnMicroSoundChangeEtat.configure(text="Désactiver le son")
         else :
             self.__btnMicroSoundChangeEtat.configure(text="Activer le son")
+
+    def __viewMicroVoice(self):
+        self.__microAcceuil.pack_forget()
+        self.__microSound.pack_forget()
+        self.__microTigerWord.pack_forget()
+        self.__microVoicePrint.pack_forget()
+        self.__microViewSave.pack_forget()
+        self.__microViewWordSave.pack_forget()
+
+        listVoices = self.__gestUser.get_list_voice_available() or []
+        if len(listVoices) == 0:
+            messagebox.showerror("Erreur", "Aucune voix Piper TTS n'est disponible.")
+            self.__viewMicroAcceuil()
+            return
+
+        del self.__menuVoice
+        self.__menuVoice = aOptionMenu(self.__microVoice, value=listVoices)
+        current_voice = self.__gestUser.get_voice_selected()
+        if current_voice and current_voice in listVoices:
+            self.__menuVoice.set(current_voice)
+        self.__menuVoice.placeCenter()
+
+        self.__microVoice.pack()
+        self.__windows.update()
+
+    def __saveVoice(self):
+        voice = self.__menuVoice.getValue()
+        if self.__gestUser.set_voice(voice):
+            messagebox.showinfo("Paramètres", f"La voix '{voice}' a bien été enregistrée.")
+            self.__viewMicroAcceuil()
+        else:
+            messagebox.showerror("Erreur", "Impossible d'enregistrer cette voix.")
 
     def __viewMicroTigerWord(self):
         self.__microAcceuil.pack_forget()
@@ -1268,6 +1317,7 @@ class arrera_gazelle :
         self.__microVoicePrint.pack_forget()
         self.__microViewSave.pack_forget()
         self.__microViewWordSave.pack_forget()
+        self.__microVoice.pack_forget()
 
         self.__microTigerWord.pack()
 

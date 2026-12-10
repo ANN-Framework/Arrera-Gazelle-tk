@@ -1,74 +1,90 @@
-# Arrera-Gazelle
+# Arrera Gazelle (v4.0)
 
-Arrera Gazelle is the graphical interface using Arrera TK version 2, intended to be the settings graphical interface for the Arrera Neuron Network.
+[Version française](README.md)
 
-Its final goal is to be the graphical interface for the assistants Arrera SIX, Arrera Ryley, and Arrera Copilote.
+**Arrera Gazelle** is the Tkinter settings graphical interface for assistants built on **Arrera Neuron Network (ANN v4)** (`ann-core` / `ann-tkinter`), powered by `arrera-tk` (>= 3.0.0).
+
+It is designed for **Arrera SIX**, **Arrera Ryley**, and **Arrera Copilote**.
+
+## Key Features (v4.0)
+
+- **ANN v4 (Headless Core) compatible**: handles native file and directory dialogs (`filedialog`) on the GUI side.
+- **AI Models v4**: 9 official GGUF models catalog, automatic hardware recommendation, AI mode toggle, and custom GGUF model download via direct URL.
+- **Piper TTS**: offline assistant voice selection.
+- **Structured Addresses**: home and work address management (street address, postal code, city).
+- **Full Settings Coverage**: General, User, Weather, AI, GPS, Search, Web, Software, Micro/Audio, and GitHub.
+
+## Installation
+
+### As a Python package
+
+```bash
+pip install arrera-gazelle
+```
+
+Or in editable mode for local development:
+
+```bash
+pip install -e .
+```
+
+### Core Dependencies
+
+- `ann-tkinter` (includes `ann-core` v4)
+- `arrera-tk>=3.0.0`
+- `customtkinter`
+- `pillow`
 
 ## Integration
 
-To integrate Arrera Gazelle into your assistant project, you must:
-
-Download the archive containing a `lib` folder where the Arrera TK version is located, the python file `arrera_gazelle.py` which contains the settings interface, and finally the json file `conf-setting.json` which is the configuration file for Arrera Gazelle.
-
-/!\ Arrera Gazelle does not use the same version of Arrera TK as Arrera Neuron Network (V1 for Arrera Neuron Network and V2 for Arrera Gazelle).
-
-### Configuration File Explanation
+### Configuration File (`conf-setting.json`)
 
 ```json
 {
-    "listGenre":["monsieur","madame","maitre"],
+    "listGenre": ["monsieur", "madame", "maitre"],
     "iconSoft": "asset/logo-six.png",
-    "listMoteurRecherche": ["google","brave","duckduckgo","qwant","ecosia","bing","perplexity"],
+    "listMoteurRecherche": ["google", "brave", "duckduckgo", "qwant", "ecosia", "bing", "perplexity"],
     "github_integration": "1",
     "micro_use": "1"
 }
 ```
 
-`listGenre`: List of genders or titles that the user can choose.
-`iconSoft`: Relative path to the icon used by the software.
-`listMoteurRecherche`: List of search engines available for the assistant.
-`github_integration`: Indicator ("1" for enabled, "0" for disabled) to enable GitHub-related features.
-`micro_use`: Indicator ("1" for enabled, "0" for disabled) to enable microphone usage.
+- `listGenre`: list of genders or titles available to the user.
+- `iconSoft`: relative path to the icon used by the application.
+- `listMoteurRecherche`: list of available search engines.
+- `github_integration`: `"1"` to enable GitHub integration, `"0"` to disable.
+- `micro_use`: `"1"` to enable the Micro/Audio section (voice print, sound, Piper TTS voice), `"0"` to disable.
 
 ### Initialization and Usage
 
-The initialization of the `arrera_gazelle` object is done by passing several essential parameters:
-1. An `aTk` or `aTopLevel` window (from `arrera_tk`) which will serve as the main container.
-2. A `gestionnaire` object (from `gestionnaire.gestion`) configured with the assistant's parameters (name, language, paths, etc.).
+The `arrera_gazelle` class takes the following parameters:
+1. An `aTk` or `aTopLevel` window (from `arrera_tk`).
+2. A `gestionnaire` object (from `ann-core`'s `gestionnaire.gestion`) configured with `confNeuron`.
 3. The path to the JSON configuration file (`conf-setting.json`).
 
-Here is a typical initialization example (based on `src/setting_assistant.py`):
+Example initialization (based on `src/setting_assistant.py`):
 
 ```python
-from arrera_gazelle.arrera_gazelle import arrera_gazelle
-from lib.arrera_tk import aTk
+from arrera_gazelle import arrera_gazelle
+from arrera_tk import aTk
+from config.confNeuron import confNeuron
+from gestionnaire.gestion import gestionnaire
 
-# ... import your manager ...
+# Create the main window using a built-in arrera-tk theme
+windows = aTk(theme="bleu-blanc")
 
-# Creation of the main window
-windows = aTk(theme_file="asset/theme/theme_bleu_blanc.json")
-
-# Initialization of the Gazelle interface
-# windows: the parent window
-# create_conf(): function returning the configured manager object
-# "json_conf/conf-setting.json": path to the config file
+# Initialize the Gazelle settings interface
 gui = arrera_gazelle(windows, create_conf(), "json_conf/conf-setting.json")
 
-# Window size configuration
+# Configure window size
 windows.maxsize(500, 400)
 windows.minsize(500, 400)
 
-# Definition of custom actions
-# Action for the main "Back" button (here, close the window)
+# Custom callbacks
 gui.passFNCQuit(lambda: windows.destroy())
-# Action for clicking on the assistant icon
 gui.passFNCBTNIcon(lambda: print("Icon"))
 
-# Activation of the interface (display)
+# Activate and run
 gui.active()
-
-# Launching the main loop
 windows.mainloop()
 ```
-
-The `arrera_gazelle` object then manages the display and navigation between the different configuration menus (General, User, Weather, AI, GPS, Search, Web, Software, Micro, GitHub) depending on the flags enabled in the configuration file.

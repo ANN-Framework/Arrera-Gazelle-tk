@@ -149,7 +149,7 @@ Le Core v4 étant 100% headless (aucun appel `tkinter` dans `ann-core`), l'inter
   - Intégrer la possibilité de télécharger un modèle GGUF via URL directe avec `download_custom_ia_model(name, url, description)`.
 
 #### E. Synthèse vocale Piper TTS (Voix hors-ligne)
-- [ ] **Sélection de voix** :
+- [x] **Sélection de voix** :
   - ANN v4 intègre le moteur Piper TTS avec voix sélectionnables.
   - Ajouter dans la section Micro/Audio de Gazelle un sélecteur permettant de choisir la voix de l'assistant :
     - Liste : `self.__gestUser.get_list_voice_available()`
@@ -173,7 +173,7 @@ Le Core v4 étant 100% headless (aucun appel `tkinter` dans `ann-core`), l'inter
 ---
 
 ### 5. Documentation
-- [ ] **Mettre à jour `README.md` et `README_en.md`** :
+- [x] **Mettre à jour `README.md` et `README_en.md`** :
   - Documenter l'installation via `pip install arrera-gazelle` et la dépendance `ann-core` v4.
   - Finaliser les exemples de code d'intégration (`from arrera_gazelle import arrera_gazelle`).
   - Documenter les nouvelles fonctionnalités (Piper TTS, modèles IA v4).
