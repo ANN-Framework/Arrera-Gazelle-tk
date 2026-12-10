@@ -72,4 +72,4 @@ arrera_gazelle_modern/         # Package moderne responsive (550x700+)
 ### 4. Packaging, Tests & Documentation
 - [x] Exposer `arrera_gazelle_modern` dans `arrera_gazelle/__init__.py`.
 - [x] Mettre à jour `src/setting_assistant.py` pour tester la présentation moderne (`windows.minsize(550, 700)` sans `maxsize`).
-- [ ] Documenter `arrera_gazelle_modern` dans `README.md` et `README_en.md` (après validation visuelle).
+- [x] Documenter `arrera_gazelle_modern` et l'installation séparée des 2 packages dans `README.md` et `README_en.md`.
