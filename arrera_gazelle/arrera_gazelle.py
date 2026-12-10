@@ -150,7 +150,6 @@ class arrera_gazelle:
         self.__backFrame.pack_forget()
         for section in self.__sections:
             section.hide()
-        self.__windows.update()
 
     def __backAcceuil(self):
         self.__clearAll()

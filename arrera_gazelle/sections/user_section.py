@@ -71,19 +71,16 @@ class UserSection(BaseSection):
         self.__name_frame.pack_forget()
         self.__genre_frame.pack_forget()
         self.__welcome_frame.pack()
-        self._windows.update()
 
     def __view_name(self):
         self.__name_frame.pack()
         self.__genre_frame.pack_forget()
         self.__welcome_frame.pack_forget()
-        self._windows.update()
 
     def __view_genre(self):
         self.__name_frame.pack_forget()
         self.__genre_frame.pack()
         self.__welcome_frame.pack_forget()
-        self._windows.update()
 
     def __save_name(self, e_last: aEntry, e_first: aEntry):
         first = str(e_first.get())

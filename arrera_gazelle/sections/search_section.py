@@ -24,10 +24,8 @@ class SearchSection(BaseSection):
 
     def show(self):
         self._begin_show()
-        self._windows.update()
 
     def __save_search(self):
         if self._gestUser.setMoteurRecherche(self.__mSearch.getValue()):
             messagebox.showinfo("Paramètres", "Le moteur de recherche a bien été enregistré")
         self.__on_back_home()
-        self._windows.update()

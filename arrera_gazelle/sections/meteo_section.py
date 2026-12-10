@@ -81,6 +81,7 @@ class MeteoSection(BaseSection):
         self.__entry_domicile.placeCenter()
         self.__entry_travail.placeCenter()
         self.__entry_ville.placeCenter()
+        self.__menu_suppr.placeCenter()
 
     def __hide_subframes(self):
         self.__welcome_frame.pack_forget()
@@ -93,7 +94,6 @@ class MeteoSection(BaseSection):
         self._begin_show()
         self.__hide_subframes()
         self.__welcome_frame.pack()
-        self._windows.update()
 
     def __view_domicile(self):
         self.__entry_domicile.delete(0, END)
@@ -102,7 +102,6 @@ class MeteoSection(BaseSection):
             self.__entry_domicile.insert(0, town)
         self.__hide_subframes()
         self.__domicile_frame.pack()
-        self._windows.update()
 
     def __view_travail(self):
         self.__entry_travail.delete(0, END)
@@ -111,13 +110,11 @@ class MeteoSection(BaseSection):
             self.__entry_travail.insert(0, town)
         self.__hide_subframes()
         self.__travail_frame.pack()
-        self._windows.update()
 
     def __view_ville(self):
         self.__entry_ville.delete(0, END)
         self.__hide_subframes()
         self.__ville_frame.pack()
-        self._windows.update()
 
     def __view_suppr(self):
         list_ville = self._gestUser.getTowns()
@@ -126,9 +123,7 @@ class MeteoSection(BaseSection):
             return
         self.__hide_subframes()
         self.__suppr_frame.pack()
-        del self.__menu_suppr
-        self.__menu_suppr = aOptionMenu(self.__suppr_frame, value=list_ville)
-        self.__menu_suppr.placeCenter()
+        self.__menu_suppr.setValues(list_ville)
 
     def __save_domicile(self):
         domicile = self.__entry_domicile.get().strip()

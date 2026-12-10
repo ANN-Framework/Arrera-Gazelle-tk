@@ -79,7 +79,6 @@ class GPSSection(BaseSection):
         self.__domicile_frame.pack_forget()
         self.__travail_frame.pack_forget()
         self.__welcome_frame.pack()
-        self._windows.update()
 
     def __view_domicile(self):
         self.__domicile_frame.pack()
@@ -91,7 +90,6 @@ class GPSSection(BaseSection):
             self._gestUser.get_postal_home(),
             self._gestUser.get_adresse_home(),
         )
-        self._windows.update()
 
     def __view_travail(self):
         self.__domicile_frame.pack_forget()
@@ -103,7 +101,6 @@ class GPSSection(BaseSection):
             self._gestUser.get_postal_work(),
             self._gestUser.get_adresse_work(),
         )
-        self._windows.update()
 
     def __save_address(self, fields, setter, label: str):
         rue = fields[0].getEntry().get().strip()

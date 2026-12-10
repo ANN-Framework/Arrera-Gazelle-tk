@@ -59,6 +59,7 @@ class SoftwareSection(BaseSection):
         btn_list.placeCenter()
 
         self.__entry_add.placeCenter()
+        self.__menu_suppr.placeCenter()
         btn_valider_add.placeBottomRight()
         btn_valider_suppr.placeBottomRight()
         self.__list_software.placeCenter()
@@ -69,14 +70,12 @@ class SoftwareSection(BaseSection):
         self.__add_frame.pack_forget()
         self.__suppr_frame.pack_forget()
         self.__list_frame.pack_forget()
-        self._windows.update()
 
     def __view_add(self):
         self.__welcome_frame.pack_forget()
         self.__suppr_frame.pack_forget()
         self.__add_frame.pack()
         self.__entry_add.getEntry().delete(0, END)
-        self._windows.update()
 
     def __view_suppr(self):
         list_soft = list(self._gestUser.getSoft().keys())
@@ -86,9 +85,7 @@ class SoftwareSection(BaseSection):
         self.__welcome_frame.pack_forget()
         self.__add_frame.pack_forget()
         self.__suppr_frame.pack()
-        del self.__menu_suppr
-        self.__menu_suppr = aOptionMenu(self.__suppr_frame, value=list_soft)
-        self.__menu_suppr.placeCenter()
+        self.__menu_suppr.setValues(list_soft)
 
     def __view_list(self):
         self.__list_software.configure(state="normal")
@@ -104,7 +101,6 @@ class SoftwareSection(BaseSection):
         self.__suppr_frame.pack_forget()
         self.__add_frame.pack_forget()
         self.__list_frame.pack()
-        self._windows.update()
 
     def __add_soft(self):
         soft = self.__entry_add.getEntry().get()

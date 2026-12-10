@@ -47,7 +47,6 @@ class GithubSection(BaseSection):
 
         self.__welcome_frame.pack()
         self.__token_frame.pack_forget()
-        self._windows.update()
 
     def __view_add_token(self):
         if not messagebox.askyesno("Paramètres", "Avez-vous généré le token GitHub ?"):
@@ -57,7 +56,6 @@ class GithubSection(BaseSection):
         self.__token_frame.pack()
         self._frame.pack()
         self._back_frame.pack()
-        self._windows.update()
 
     def __save_token(self):
         token = self.__eToken.getEntry().get()

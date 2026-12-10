@@ -66,6 +66,7 @@ class WebSection(BaseSection):
             b.placeBottomLeft()
 
         self.__list_site.placeCenter()
+        self.__menu_site.placeCenter()
 
     def show(self):
         self._begin_show()
@@ -73,7 +74,6 @@ class WebSection(BaseSection):
         self.__del_frame.pack_forget()
         self.__list_frame.pack_forget()
         self.__welcome_frame.pack()
-        self._windows.update()
 
     def __view_add(self):
         self.__entry_shortcut[0].getEntry().delete(0, END)
@@ -82,7 +82,6 @@ class WebSection(BaseSection):
         self.__del_frame.pack_forget()
         self.__welcome_frame.pack_forget()
         self.__list_frame.pack_forget()
-        self._windows.update()
 
     def __view_del(self):
         list_site = list(self._gestUser.getSite().keys())
@@ -92,9 +91,7 @@ class WebSection(BaseSection):
         self.__add_frame.pack_forget()
         self.__del_frame.pack()
         self.__welcome_frame.pack_forget()
-        del self.__menu_site
-        self.__menu_site = aOptionMenu(self.__del_frame, value=list_site)
-        self.__menu_site.placeCenter()
+        self.__menu_site.setValues(list_site)
 
     def __view_list(self):
         list_site = list(self._gestUser.getSite().keys())

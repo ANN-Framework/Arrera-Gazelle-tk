@@ -145,7 +145,6 @@ class MicroSection(BaseSection):
         self._begin_show()
         self.__hide_subframes()
         self.__welcome_frame.pack()
-        self._windows.update()
 
     def is_trigger_word_set(self) -> bool:
         return len(self._gestUser.getListWord()) != 0
@@ -171,15 +170,12 @@ class MicroSection(BaseSection):
             self.show()
             return
 
-        del self.__menu_voice
-        self.__menu_voice = aOptionMenu(self.__voice_frame, value=list_voices)
+        self.__menu_voice.setValues(list_voices)
         current_voice = self._gestUser.get_voice_selected()
         if current_voice and current_voice in list_voices:
             self.__menu_voice.set(current_voice)
-        self.__menu_voice.placeCenter()
 
         self.__voice_frame.pack()
-        self._windows.update()
 
     def __save_voice(self):
         voice = self.__menu_voice.getValue()
@@ -207,7 +203,6 @@ class MicroSection(BaseSection):
             self.__btn_vp1.placeCenterLeft()
             self.__btn_vp2.placeCenter()
             self.__btn_vp3.placeRightCenter()
-        self._windows.update()
 
     def __view_voice_print(self, mode: int):
         self.__hide_subframes()
@@ -232,7 +227,6 @@ class MicroSection(BaseSection):
         self.__thread_save_voice_print.start()
         self.__hide_subframes()
         self.__during_save_frame.pack()
-        self._windows.update()
         self._windows.after(100, self.__during_save_voice_print)
 
     def __record_trigger_word(self):
@@ -243,7 +237,6 @@ class MicroSection(BaseSection):
     def __during_save_voice_print(self):
         if self.__thread_save_voice_print.is_alive():
             self._windows.after(100, self.__during_save_voice_print)
-            self._windows.update()
         else:
             if self.__var_out_trigger == 0:
                 self.__hide_subframes()
@@ -263,7 +256,6 @@ class MicroSection(BaseSection):
     def __view_save_word(self, mode: int):
         self.__hide_subframes()
         self.__view_word_save_frame.pack()
-        self._windows.update()
 
         word = self._gestUser.getListWord()[mode - 1]
         self.__label_word_view_save.configure(text="Le mot enregistré est : " + word)

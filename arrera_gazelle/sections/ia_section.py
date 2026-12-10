@@ -159,7 +159,6 @@ class IASection(BaseSection):
         self.__hide_subframes()
         self.__welcome_frame.pack()
         self.__init_enable_switch()
-        self._windows.update()
 
     def __view_choose(self):
         self._begin_show()
@@ -173,8 +172,7 @@ class IASection(BaseSection):
             self.show()
             return
 
-        del self.__menu_choose
-        self.__menu_choose = aOptionMenu(self.__choose_frame, value=list_model)
+        self.__menu_choose.setValues(list_model)
 
         current = self._gestUser.get_ia_model()
         recommended = self._gestUser.get_recommended_ia_model()
@@ -183,9 +181,7 @@ class IASection(BaseSection):
         elif recommended in list_model:
             self.__menu_choose.set(recommended)
 
-        self.__menu_choose.placeCenter()
         self.__choose_frame.pack()
-        self._windows.update()
 
     def __set_model_to_use(self):
         model = self.__menu_choose.getValue()
@@ -255,8 +251,6 @@ class IASection(BaseSection):
             if model not in downloaded:
                 self.__add_download_card(model)
 
-        self._windows.update()
-
     def __add_download_card(self, model: str):
         model_data = self._gestUser.get_data_model_ia_available(model)
         recommended = self._gestUser.get_recommended_ia_model()
@@ -291,7 +285,6 @@ class IASection(BaseSection):
         self._begin_show()
         self.__hide_subframes()
         self.__during_download_frame.pack()
-        self._windows.update()
 
         self.__thread_download.start()
         self._windows.after(100, self.__update_download_model)
@@ -299,7 +292,6 @@ class IASection(BaseSection):
     def __update_download_model(self):
         if self.__thread_download.is_alive():
             self._windows.after(100, self.__update_download_model)
-            self._windows.update()
         else:
             messagebox.showinfo("Paramètres", "Le modèle a bien été téléchargé")
             self.show()
@@ -313,7 +305,6 @@ class IASection(BaseSection):
         self.__e_custom_desc.getEntry().delete(0, END)
 
         self.__custom_download_frame.pack()
-        self._windows.update()
 
     def __download_custom_model(self):
         name = self.__e_custom_name.getEntry().get().strip()
@@ -332,7 +323,6 @@ class IASection(BaseSection):
         self._begin_show()
         self.__hide_subframes()
         self.__during_download_frame.pack()
-        self._windows.update()
 
         self.__thread_custom_download.start()
         self._windows.after(100, self.__update_custom_download_model)
@@ -343,7 +333,6 @@ class IASection(BaseSection):
     def __update_custom_download_model(self):
         if self.__thread_custom_download.is_alive():
             self._windows.after(100, self.__update_custom_download_model)
-            self._windows.update()
         elif self.__custom_download_success:
             messagebox.showinfo("Paramètres", "Le modèle personnalisé a bien été téléchargé.")
             self.show()

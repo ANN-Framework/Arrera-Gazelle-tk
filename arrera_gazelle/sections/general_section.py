@@ -79,7 +79,6 @@ class GeneralSection(BaseSection):
         self.__welcome_frame.pack()
         self.__work_folder_frame.pack_forget()
         self.__download_folder_frame.pack_forget()
-        self._windows.update()
 
     def __view_work_folder(self):
         self.__welcome_frame.pack_forget()
@@ -103,7 +102,6 @@ class GeneralSection(BaseSection):
                 text="Supprimer le dossier\nde travail\nArrera Work",
                 command=self.__del_work_folder,
             )
-        self._windows.update()
 
     def __add_work_folder(self):
         folder = filedialog.askdirectory(title="Sélectionner le dossier de travail Arrera Work")
@@ -138,7 +136,6 @@ class GeneralSection(BaseSection):
                 text="Supprimer le dossier\nde téléchargement",
                 command=self.__del_download_folder,
             )
-        self._windows.update()
 
     def __add_download_folder(self):
         folder = filedialog.askdirectory(title="Sélectionner le dossier de téléchargement")
