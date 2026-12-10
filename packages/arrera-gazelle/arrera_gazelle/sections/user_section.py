@@ -6,9 +6,9 @@ from .base_section import BaseSection
 class UserSection(BaseSection):
     """User settings section (first name, last name, gender)."""
 
-    def __init__(self, windows, gest_user, json_setting, on_open_section, back_frame):
+    def __init__(self, windows, gest_user, list_genre: list[str], on_open_section, back_frame):
         super().__init__(windows, gest_user, on_open_section, back_frame)
-        self.__jsonSetting = json_setting
+        self.__list_genre = list_genre
         self._build_ui()
 
     def _build_ui(self):
@@ -29,8 +29,7 @@ class UserSection(BaseSection):
             self.__name_frame, text="Nom", bg=self.__name_frame.cget("fg_color")
         )
 
-        list_genre = self.__jsonSetting.getFlagListJson("listGenre")
-        menu_genre = aOptionMenu(self.__genre_frame, value=list_genre)
+        menu_genre = aOptionMenu(self.__genre_frame, value=self.__list_genre)
 
         btn_name = aButton(
             self.__welcome_frame, text="Nom\nde\nl'utilisateur", command=self.__view_name

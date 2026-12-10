@@ -1,8 +1,9 @@
-from typing import Union
+from typing import Optional, Union
 from arrera_tk import aButton, aFrame, aImage, aTk, aTopLevel
 from gestionnaire.gestion import gestionnaire
 from librairy.travailJSON import jsonWork
 
+from .conf_gazelle import confGazelle
 from .sections import (
     GPSSection,
     GeneralSection,
@@ -20,14 +21,34 @@ from .sections import (
 class arrera_gazelle:
     """Main settings UI orchestrator for Arrera assistants."""
 
-    def __init__(self, windows: Union[aTk, aTopLevel], gest: gestionnaire, file_setting: str):
+    def __init__(
+        self,
+        windows: Union[aTk, aTopLevel],
+        gest: gestionnaire,
+        conf: Optional[confGazelle] = None,
+        file_setting: Optional[str] = None,
+    ):
         self.__windows = windows
         self.__gestUser = gest.getUserConf()
         self.__arrVoice = gest.getArrVoice()
-        self.__jsonSetting = jsonWork(file_setting)
 
-        github_use = self.__jsonSetting.getContentJsonFlag("github_integration")
-        micro_use = self.__jsonSetting.getContentJsonFlag("micro_use")
+        if conf is not None:
+            cfg = conf
+        elif file_setting:
+            json_setting = jsonWork(file_setting)
+            cfg = confGazelle(
+                iconSoft=json_setting.getContentJsonFlag("iconSoft"),
+                github_integration=json_setting.getContentJsonFlag("github_integration") == "1",
+                micro_use=json_setting.getContentJsonFlag("micro_use") == "1",
+                listGenre=json_setting.getFlagListJson("listGenre") or confGazelle().listGenre,
+                listMoteurRecherche=json_setting.getFlagListJson("listMoteurRecherche")
+                or confGazelle().listMoteurRecherche,
+            )
+        else:
+            cfg = confGazelle()
+
+        github_use = cfg.github_integration
+        micro_use = cfg.micro_use
 
         self.__main_frame = aFrame(self.__windows, width=500, height=400)
         self.__backFrame = aFrame(self.__windows, width=500, height=70)
@@ -37,7 +58,7 @@ class arrera_gazelle:
             self.__windows, self.__gestUser, self.__clearAll, self.__backFrame
         )
         self.__user_section = UserSection(
-            self.__windows, self.__gestUser, self.__jsonSetting, self.__clearAll, self.__backFrame
+            self.__windows, self.__gestUser, cfg.listGenre, self.__clearAll, self.__backFrame
         )
         self.__meteo_section = MeteoSection(
             self.__windows, self.__gestUser, self.__clearAll, self.__backFrame
@@ -51,7 +72,7 @@ class arrera_gazelle:
         self.__search_section = SearchSection(
             self.__windows,
             self.__gestUser,
-            self.__jsonSetting,
+            cfg.listMoteurRecherche,
             self.__clearAll,
             self.__backFrame,
             self.__backAcceuil,
@@ -88,9 +109,7 @@ class arrera_gazelle:
         for row in range(4):
             self.__main_frame.rowconfigure(row, weight=1)
 
-        icon_assistant = aImage(
-            path_light=self.__jsonSetting.getContentJsonFlag("iconSoft"), width=85, height=85
-        )
+        icon_assistant = aImage(path_light=cfg.iconSoft, width=85, height=85) if cfg.iconSoft else None
         self.__btn_icon = aButton(
             self.__main_frame, image=icon_assistant, text="", corner_radius=8, width=125, height=125
         )
@@ -128,13 +147,13 @@ class arrera_gazelle:
             )
             index += 1
 
-        if github_use == "1":
+        if github_use:
             btn_welcome[7].grid(
                 row=index // 4, column=index % 4, padx=10, pady=10, sticky="nsew"
             )
             index += 1
 
-        if micro_use == "1":
+        if micro_use:
             btn_welcome[8].grid(
                 row=index // 4, column=index % 4, padx=10, pady=10, sticky="nsew"
             )

@@ -6,17 +6,24 @@ from .base_section import BaseSection
 class SearchSection(BaseSection):
     """Search engine selection section."""
 
-    def __init__(self, windows, gest_user, json_setting, on_open_section, back_frame, on_back_home):
+    def __init__(
+        self,
+        windows,
+        gest_user,
+        list_search_engines: list[str],
+        on_open_section,
+        back_frame,
+        on_back_home,
+    ):
         super().__init__(windows, gest_user, on_open_section, back_frame)
-        self.__jsonSetting = json_setting
+        self.__list_search_engines = list_search_engines
         self.__on_back_home = on_back_home
         self._build_ui()
 
     def _build_ui(self):
-        engines = self.__jsonSetting.getFlagListJson("listMoteurRecherche")
         title = aLabel(self._frame, text="Gestion du moteur de recherche", police_size=25)
         btn_valider = aButton(self._frame, text="Valider", command=self.__save_search)
-        self.__mSearch = aOptionMenu(self._frame, value=engines)
+        self.__mSearch = aOptionMenu(self._frame, value=self.__list_search_engines)
 
         title.placeTopCenter()
         self.__mSearch.placeCenter()

@@ -27,12 +27,18 @@ def create_conf():
     return gestionnaire(conf)
 
 def launch_setting():
-    from arrera_gazelle.arrera_gazelle import arrera_gazelle
+    import os
+    import sys
+    pkg_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "packages", "arrera-gazelle"))
+    if pkg_dir not in sys.path:
+        sys.path.insert(0, pkg_dir)
+    from arrera_gazelle import arrera_gazelle, confGazelle
     windows = aTk(theme="bleu-blanc")
-    gui = arrera_gazelle(windows, create_conf(), "json_conf/conf-setting.json")
-    windows.maxsize(500,400)
-    windows.minsize(500,400)
-    gui.passFNCQuit(lambda  : windows.destroy())
-    gui.passFNCBTNIcon(lambda  : print("Icon"))
+    conf = confGazelle(iconSoft="asset/logo-six.png")
+    gui = arrera_gazelle(windows, create_conf(), conf)
+    windows.maxsize(500, 400)
+    windows.minsize(500, 400)
+    gui.passFNCQuit(lambda: windows.destroy())
+    gui.passFNCBTNIcon(lambda: print("Icon"))
     gui.active()
     windows.mainloop()
